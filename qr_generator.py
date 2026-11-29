@@ -12,12 +12,18 @@ def generar_qr(
     if not contenido or not contenido.strip():
         raise ValueError("El contenido para el QR no puede estar vacío.")
 
-    qr = qrcode.QRCode(version=1, box_size=tamano_caja, border=4)
-    qr.add_data(contenido.strip())
-    qr.make(fit=True)
+    if tamano_caja <= 0:
+        raise ValueError("El tamaño de caja debe ser mayor que cero.")
 
-    imagen = qr.make_image(fill_color=color_relleno, back_color=color_fondo)
-    imagen.save(salida)
+    try:
+        qr = qrcode.QRCode(version=1, box_size=tamano_caja, border=4)
+        qr.add_data(contenido.strip())
+        qr.make(fit=True)
+
+        imagen = qr.make_image(fill_color=color_relleno, back_color=color_fondo)
+        imagen.save(salida)
+    except OSError as exc:
+        raise RuntimeError(f"No se pudo guardar el archivo '{salida}': {exc}") from exc
 
 
 if __name__ == "__main__":
@@ -25,5 +31,9 @@ if __name__ == "__main__":
     archivo = sys.argv[2] if len(sys.argv) > 2 else "codigo_qr.png"
     color = sys.argv[3] if len(sys.argv) > 3 else "black"
 
-    generar_qr(texto, archivo, color_relleno=color)
-    print(f"QR generado exitosamente en: {archivo}")
+    try:
+        generar_qr(texto, archivo, color_relleno=color)
+        print(f"QR generado exitosamente en: {archivo}")
+    except (ValueError, RuntimeError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
