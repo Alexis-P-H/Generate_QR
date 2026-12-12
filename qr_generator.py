@@ -26,10 +26,21 @@ def generar_qr(
         raise RuntimeError(f"No se pudo guardar el archivo '{salida}': {exc}") from exc
 
 
-def main() -> int:
-    texto = sys.argv[1] if len(sys.argv) > 1 else "https://www.ibero.edu.co"
-    archivo = sys.argv[2] if len(sys.argv) > 2 else "codigo_qr.png"
-    color = sys.argv[3] if len(sys.argv) > 3 else "black"
+TEXTO_POR_DEFECTO = "https://www.ibero.edu.co"
+ARCHIVO_POR_DEFECTO = "codigo_qr.png"
+COLOR_POR_DEFECTO = "black"
+
+
+def leer_argumentos(argv: list[str]) -> tuple[str, str, str]:
+    """Devuelve (texto, archivo, color) a partir de los argumentos de la CLI."""
+    texto = argv[1] if len(argv) > 1 else TEXTO_POR_DEFECTO
+    archivo = argv[2] if len(argv) > 2 else ARCHIVO_POR_DEFECTO
+    color = argv[3] if len(argv) > 3 else COLOR_POR_DEFECTO
+    return texto, archivo, color
+
+
+def main(argv: list[str] | None = None) -> int:
+    texto, archivo, color = leer_argumentos(sys.argv if argv is None else argv)
 
     try:
         generar_qr(texto, archivo, color_relleno=color)
