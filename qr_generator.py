@@ -26,7 +26,7 @@ def generar_qr(
         raise RuntimeError(f"No se pudo guardar el archivo '{salida}': {exc}") from exc
 
 
-if __name__ == "__main__":
+def main() -> int:
     texto = sys.argv[1] if len(sys.argv) > 1 else "https://www.ibero.edu.co"
     archivo = sys.argv[2] if len(sys.argv) > 2 else "codigo_qr.png"
     color = sys.argv[3] if len(sys.argv) > 3 else "black"
@@ -36,4 +36,9 @@ if __name__ == "__main__":
         print(f"QR generado exitosamente en: {archivo}")
     except (ValueError, RuntimeError) as error:
         print(f"Error: {error}", file=sys.stderr)
-        sys.exit(1)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
