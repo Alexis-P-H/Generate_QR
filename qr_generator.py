@@ -25,13 +25,17 @@ def generar_qr(
     except OSError as exc:
         raise RuntimeError(f"No se pudo guardar el archivo '{salida}': {exc}") from exc
 
+def leer_argumentos(argv):
+    texto = argv[1] if len(argv) > 1 else "https://www.ibero.edu.co"
+    archivo = argv[2] if len(argv) > 2 else "codigo_qr.png"
+    color = argv[3] if len(argv) > 3 else "black"
+    return texto, archivo, color
 
 def main(argv=None):
     if argv is None:
         argv = sys.argv
-    texto = argv[1] if len(argv) > 1 else "https://www.ibero.edu.co"
-    archivo = argv[2] if len(argv) > 2 else "codigo_qr.png"
-    color = argv[3] if len(argv) > 3 else "black"
+    
+    texto, archivo, color = leer_argumentos(argv)
 
     try:
         generar_qr(texto, archivo, color_relleno=color)
